@@ -49,6 +49,19 @@ Get `goldportal.prx` and the PC app from the [Releases](../../releases) page, or
    Files already on the PS4 are never overwritten (they hold your progress).
 4. Turn on plugins in GoldHEN and start the game. You'll see a "Goldportal 1.25 loading" notification. Unplug any real portal.
 
+## PS5 (nexHEN)
+
+The same `goldportal.prx` also runs PS4 copies of the games on a PS5 with nexHEN.
+
+1. Copy it to `/data/nexHEN/plugins/`.
+2. In Settings > nexHEN Toolbox, enable it for each Skylanders game and have it
+   auto-injected. If it is injected late, the menu cannot open.
+3. Figures and logs are in `/data/goldportal/`, as on PS4.
+
+The plugin takes the PS5 path when `/data/nexHEN` exists: it uses its own hook
+installer (`hook_ps5.c`), does not read library code, and finds the title ID
+without `sys_sdk_proc_info`.
+
 ## Use the on-screen menu
 
 Press **L3 + R3** (both sticks) in the game. While the menu is open the game gets no input.

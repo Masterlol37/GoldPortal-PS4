@@ -26,6 +26,7 @@
 #include "http.h"
 #include "log.h"
 #include "audio.h"
+#include "platform.h"
 #include "overlay.h"
 #include <GoldHEN.h>      // sys_sdk_proc_info (title id)
 
@@ -1037,7 +1038,8 @@ static void try_hook_usbd(const char *who)
     void *ft = NULL;
     if (sceKernelDlsym(mod, "sceUsbdFreeTransfer", &ft) == 0)
         g_FreeTransfer = (void (*)(SceUsbdTransfer *))ft;
-    for (int i = 0; i < H_COUNT; i++) {
+    // On PS5 library code can be execute-only: reading it here would crash.
+    for (int i = 0; !gp_is_ps5() && i < H_COUNT; i++) {
         if (!addr[i]) { LOG("  %-36s not found", g_hooks[i].sym); continue; }
         const uint8_t *b = addr[i];
         LOG("  %-36s at %p: %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X",
@@ -1121,8 +1123,15 @@ static void *worker_thread(void *arg)
     (void)arg;
     static struct proc_info pi;
     memset(&pi, 0, sizeof(pi));
-    int pr = sys_sdk_proc_info(&pi);
+    int pr = -1;
+    const char *how = "sys_sdk_proc_info";
+    if (gp_is_ps5()) {
+        pr = gp_ps5_title_id(pi.titleid, sizeof(pi.titleid), &how);
+    } else {
+        pr = sys_sdk_proc_info(&pi);
+    }
     log_init(pr == 0 ? pi.titleid : "UNKNOWN");
+    LOG("platform: %s, title id from %s", gp_is_ps5() ? "PS5 (nexHEN)" : "PS4", how);
     LOG("goldportal %d.%02d starting (worker thread) - game %s (proc_info %d, name %s, version %.6s)",
         g_pluginVersion >> 8 & 0xFF, g_pluginVersion & 0xFF, g_title_id, pr, pi.name, pi.version);
     snprintf(GUARD_FILE, sizeof(GUARD_FILE), GP_DATA_DIR "/hooking_%s.txt", g_title_id);

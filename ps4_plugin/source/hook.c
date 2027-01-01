@@ -1,5 +1,6 @@
 #include "hook.h"
 #include "log.h"
+#include "platform.h"
 #include <string.h>
 #include <orbis/libkernel.h>
 #include <HDE64.h>          // decoder shipped with the GoldHEN Plugins SDK
@@ -103,6 +104,7 @@ static int try_patch_thunk(hook_rec *h, uint8_t *f, void *hook_fn)
 
 int hook_install(hook_rec *h, void *func, void *hook_fn, const char **why)
 {
+    if (gp_is_ps5()) return hook_install_ps5(h, func, hook_fn, why);
     memset(h, 0, sizeof(*h));
     *why = "";
     if (!func || !hook_fn) { *why = "null address"; return -1; }
@@ -192,6 +194,7 @@ int hook_install(hook_rec *h, void *func, void *hook_fn, const char **why)
 
 void hook_remove(hook_rec *h)
 {
+    if (gp_is_ps5()) { hook_remove_ps5(h); return; }
     if (!h->orig) return;
     sceKernelMprotect(h->target, h->patched, PROT_RWX);
     memcpy(h->target, h->saved, h->patched);

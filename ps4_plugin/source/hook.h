@@ -19,3 +19,7 @@ typedef struct {
 // Returns 0 on success, otherwise a short reason in *why.
 int  hook_install(hook_rec *h, void *func, void *hook_fn, const char **why);
 void hook_remove(hook_rec *h);
+
+// PS5 versions (hook_ps5.c); the two above pick them on nexHEN.
+int  hook_install_ps5(hook_rec *h, void *func, void *hook_fn, const char **why);
+void hook_remove_ps5(hook_rec *h);
